@@ -35,6 +35,23 @@ class ReceiptScannerVM(
         }
     }
 
+    fun confirmReceipt() {
+        val current = _editableReceipt.value
+        viewModelScope.launch {
+            repository.confirmReceipt(
+                vendor = current.vendor,
+                date = current.date,
+                total = current.total.toDoubleOrNull() ?: 0.0,
+                needsReview = current.needsReview,
+                reviewReason = current.reviewReason
+            ).onSuccess {
+                reset()
+            }.onFailure {
+                _uiState.value = ScanUiState.Error(it.message ?: "Failed to save")
+            }
+        }
+    }
+
     fun updateVendor(value: String) = _editableReceipt.update { it.copy(vendor = value) }
 
     fun updateDate(value: String) = _editableReceipt.update { it.copy(date = value) }

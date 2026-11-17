@@ -1,6 +1,8 @@
 package org.shopbotics.receiptscanner.data
 
+import org.shopbotics.receiptscanner.model.AuthResponse
 import org.shopbotics.receiptscanner.model.ReceiptResponse
+import org.shopbotics.receiptscanner.model.SavedReceipt
 
 interface RemoteReceiptDataSource {
     suspend fun scan(
@@ -9,4 +11,15 @@ interface RemoteReceiptDataSource {
     ): ReceiptResponse
 
     suspend fun getReceipts(): List<ReceiptResponse>
+
+    suspend fun confirmReceipt(
+        vendor: String,
+        date: String,
+        total: Double,
+        needsReview: Boolean,
+        reviewReason: String?
+    ): SavedReceipt
+
+    suspend fun register(email: String, password: String): AuthResponse
+    suspend fun login(email: String, password: String): AuthResponse
 }

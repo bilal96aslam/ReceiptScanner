@@ -10,6 +10,7 @@ import org.koin.dsl.module
 import org.shopbotics.receiptscanner.data.KtorRemoteDataReceiptSource
 import org.shopbotics.receiptscanner.data.ReceiptRepository
 import org.shopbotics.receiptscanner.data.RemoteReceiptDataSource
+import org.shopbotics.receiptscanner.login.LoginVM
 import org.shopbotics.receiptscanner.receipthistory.ReceiptHistoryRepository
 import org.shopbotics.receiptscanner.receipthistory.ReceiptHistoryVM
 import org.shopbotics.receiptscanner.scanner.ReceiptScannerVM
@@ -21,9 +22,9 @@ val sharedModule = module {
                 json(Json { ignoreUnknownKeys = true })
             }
             install(HttpTimeout) {
-                requestTimeoutMillis = 150_000
-                connectTimeoutMillis = 60_000
-                socketTimeoutMillis = 150_000
+                requestTimeoutMillis = 300_000  // 5 minutes
+                connectTimeoutMillis = 60_000   // 1 minute
+                socketTimeoutMillis = 300_000   // 5 minutes
             }
         }
     }
@@ -32,4 +33,5 @@ val sharedModule = module {
     viewModel { ReceiptScannerVM(get()) }
     single { ReceiptHistoryRepository(get()) }
     viewModel { ReceiptHistoryVM(get()) }
+    viewModel { LoginVM(get()) }
 }

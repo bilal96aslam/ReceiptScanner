@@ -77,7 +77,7 @@ fun ReceiptScannerScreen(
             onVendorChange = viewModel::updateVendor,
             onDateChange = viewModel::updateDate,
             onTotalChange = viewModel::updateTotal,
-            onConfirm = viewModel::reset,
+            onConfirm = viewModel::confirmReceipt,
             onDiscard = viewModel::reset
         )
         return

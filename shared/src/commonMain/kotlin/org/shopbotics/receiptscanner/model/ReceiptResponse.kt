@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ReceiptResponse(
-    val id: Int,
+    val id: Int? = null,
     val vendor: String,
     val date: String,
     val total: Double,

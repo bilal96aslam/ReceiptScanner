@@ -77,7 +77,7 @@ fun ReceiptHistoryScreen(
                     Box(Modifier.fillMaxSize(), Alignment.Center) { Text("No receipts yet") }
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(state.receipts, key = { it.id }) { ReceiptItem(it) }
+                        items(state.receipts, key = { it.id?: 0 }) { ReceiptItem(it) }
                     }
                 }
         }
