@@ -22,4 +22,5 @@ interface RemoteReceiptDataSource {
 
     suspend fun register(email: String, password: String): AuthResponse
     suspend fun login(email: String, password: String): AuthResponse
+    suspend fun askAgent(question: String): String
 }

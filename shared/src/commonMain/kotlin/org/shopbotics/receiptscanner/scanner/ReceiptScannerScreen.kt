@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,11 +35,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
+import org.shopbotics.receiptscanner.TokenStore
 import org.shopbotics.receiptscanner.picker.rememberImagePickerLauncher
 
 @Composable
 fun ReceiptScannerScreen(
     onOpenHistory: () -> Unit,
+    onOpenAgent: () -> Unit,
+    onLogout: () -> Unit,
     viewModel: ReceiptScannerVM = koinViewModel()
 ) {
 
@@ -84,13 +88,17 @@ fun ReceiptScannerScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-        TextButton(
-            onClick = onOpenHistory,
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp)
+        Row(
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text("History")
+            TextButton(onClick = onOpenHistory) { Text("History") }
+            TextButton(onClick = onOpenAgent) { Text("Ask AI") }
+            TextButton(onClick = {
+                TokenStore.clear()
+                onLogout()
+            }) { Text("Logout") }
         }
-
         Column(
             modifier = Modifier.align(Alignment.Center).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

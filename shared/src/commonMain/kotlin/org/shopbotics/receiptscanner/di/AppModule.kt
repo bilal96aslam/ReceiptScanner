@@ -7,6 +7,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import org.shopbotics.receiptscanner.agent.AgentVM
 import org.shopbotics.receiptscanner.data.KtorRemoteDataReceiptSource
 import org.shopbotics.receiptscanner.data.ReceiptRepository
 import org.shopbotics.receiptscanner.data.RemoteReceiptDataSource
@@ -34,4 +35,5 @@ val sharedModule = module {
     single { ReceiptHistoryRepository(get()) }
     viewModel { ReceiptHistoryVM(get()) }
     viewModel { LoginVM(get()) }
+    viewModel { AgentVM(get()) }
 }

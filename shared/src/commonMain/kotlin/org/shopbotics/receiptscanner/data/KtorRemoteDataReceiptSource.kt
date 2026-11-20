@@ -99,4 +99,14 @@ class KtorRemoteDataReceiptSource(
         }
         return response.body()
     }
+
+    override suspend fun askAgent(question: String): String {
+        val response = httpClient.post("$BASE_URL/agent") {
+            header("Authorization", "Bearer ${TokenStore.token}")
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("question" to question))
+        }
+        val body = response.body<Map<String, String>>()
+        return body["answer"] ?: "No answer received."
+    }
 }
