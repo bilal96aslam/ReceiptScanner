@@ -14,9 +14,12 @@ import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import org.shopbotics.receiptscanner.TokenStore
+import org.shopbotics.receiptscanner.model.AgentRequest
+import org.shopbotics.receiptscanner.model.AgentResponse
 import org.shopbotics.receiptscanner.model.AuthRequest
 import org.shopbotics.receiptscanner.model.AuthResponse
 import org.shopbotics.receiptscanner.model.ConfirmReceiptRequest
+import org.shopbotics.receiptscanner.model.HistoryMessage
 import org.shopbotics.receiptscanner.model.ReceiptResponse
 import org.shopbotics.receiptscanner.model.SavedReceipt
 import org.shopbotics.receiptscanner.model.UsageInfo
@@ -101,14 +104,13 @@ class KtorRemoteDataReceiptSource(
         return response.body()
     }
 
-    override suspend fun askAgent(question: String): String {
+    override suspend fun askAgent(question: String, history: List<HistoryMessage>): AgentResponse {
         val response = httpClient.post("$BASE_URL/agent") {
             header("Authorization", "Bearer ${TokenStore.token}")
             contentType(ContentType.Application.Json)
-            setBody(mapOf("question" to question))
+            setBody(AgentRequest(question = question, history = history))
         }
-        val body = response.body<Map<String, String>>()
-        return body["answer"] ?: "No answer received."
+        return response.body<AgentResponse>()
     }
 
     override suspend fun getUsage(): UsageInfo {
