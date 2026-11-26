@@ -47,6 +47,7 @@ fun AgentScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
+    val usage by viewModel.usage.collectAsState()
 
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
@@ -64,6 +65,20 @@ fun AgentScreen(
             )
             Text("Ask about your receipts", style = MaterialTheme.typography.headlineSmall)
         }
+
+        usage?.let {
+            Text(
+                text = "${it.calls_remaining} of ${it.daily_limit} calls remaining today",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 20.dp, top = 2.dp, bottom = 8.dp)
+            )
+        } ?: Text(
+            text = "Loading usage...",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 20.dp, top = 2.dp, bottom = 8.dp)
+        )
 
         Spacer(Modifier.height(12.dp))
 

@@ -36,6 +36,7 @@ class ReceiptScannerVM(
     }
 
     fun confirmReceipt() {
+        if (_uiState.value is ScanUiState.Loading) return
         val current = _editableReceipt.value
         viewModelScope.launch {
             repository.confirmReceipt(

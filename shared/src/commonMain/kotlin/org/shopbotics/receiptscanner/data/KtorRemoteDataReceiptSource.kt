@@ -19,6 +19,7 @@ import org.shopbotics.receiptscanner.model.AuthResponse
 import org.shopbotics.receiptscanner.model.ConfirmReceiptRequest
 import org.shopbotics.receiptscanner.model.ReceiptResponse
 import org.shopbotics.receiptscanner.model.SavedReceipt
+import org.shopbotics.receiptscanner.model.UsageInfo
 
 // private const val BASE_URL = "http://10.0.2.2:8000" // emulator
 // private const val BASE_URL = "http://192.168.10.3:8000" // physical device
@@ -108,5 +109,12 @@ class KtorRemoteDataReceiptSource(
         }
         val body = response.body<Map<String, String>>()
         return body["answer"] ?: "No answer received."
+    }
+
+    override suspend fun getUsage(): UsageInfo {
+        val response = httpClient.get("$BASE_URL/me") {
+            header("Authorization", "Bearer ${TokenStore.token}")
+        }
+        return response.body<UsageInfo>()
     }
 }
