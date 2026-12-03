@@ -4,15 +4,17 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
-import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import org.shopbotics.receiptscanner.TokenStore
 import org.shopbotics.receiptscanner.model.AgentRequest
 import org.shopbotics.receiptscanner.model.AgentResponse
@@ -26,8 +28,7 @@ import org.shopbotics.receiptscanner.model.UsageInfo
 
 // private const val BASE_URL = "http://10.0.2.2:8000" // emulator
 // private const val BASE_URL = "http://192.168.10.3:8000" // physical device
-private const val BASE_URL = "https://receipt-scanner-uk8c.onrender.com"
-private const val API_KEY = "my-test-secret-123"
+private const val BASE_URL = "https://receipt-scanner-jixr.onrender.com"
 
 class KtorRemoteDataReceiptSource(
     private val httpClient: HttpClient
@@ -49,6 +50,7 @@ class KtorRemoteDataReceiptSource(
                 }
             ))
         }
+        checkResponse(response)
         return response.body()
     }
 
@@ -56,6 +58,7 @@ class KtorRemoteDataReceiptSource(
         val response = httpClient.get("$BASE_URL/receipts") {
             header("Authorization", "Bearer ${TokenStore.token}")
         }
+        checkResponse(response)
         return response.body()
     }
 
@@ -79,6 +82,7 @@ class KtorRemoteDataReceiptSource(
                 )
             )
         }
+        checkResponse(response)
         return response.body()
     }
 
@@ -90,6 +94,7 @@ class KtorRemoteDataReceiptSource(
         if (response.status.value == 400) {
             throw Exception("An account with this email already exists.")
         }
+        checkResponse(response)
         return response.body()
     }
 
@@ -101,6 +106,7 @@ class KtorRemoteDataReceiptSource(
         if (response.status.value == 401) {
             throw Exception("Incorrect email or password. Please try again.")
         }
+        checkResponse(response)
         return response.body()
     }
 
@@ -110,6 +116,7 @@ class KtorRemoteDataReceiptSource(
             contentType(ContentType.Application.Json)
             setBody(AgentRequest(question = question, history = history))
         }
+        checkResponse(response)
         return response.body<AgentResponse>()
     }
 
@@ -117,6 +124,26 @@ class KtorRemoteDataReceiptSource(
         val response = httpClient.get("$BASE_URL/me") {
             header("Authorization", "Bearer ${TokenStore.token}")
         }
+        checkResponse(response)
         return response.body<UsageInfo>()
+    }
+
+    override suspend fun exportReceipts(): ByteArray {
+        val response = httpClient.get("$BASE_URL/receipts/export") {
+            header("Authorization", "Bearer ${TokenStore.token}")
+        }
+        checkResponse(response)
+        return response.body<ByteArray>()
+    }
+
+    private suspend fun checkResponse(response: HttpResponse) {
+        if (response.status.value == 401) {
+            TokenStore.token = null
+        }
+        if (!response.status.isSuccess()) {
+            val bodyText = response.bodyAsText()
+            val detail = Regex("\"detail\"\\s*:\\s*\"(.*?)\"").find(bodyText)?.groupValues?.get(1)
+            throw Exception(detail ?: bodyText.ifBlank { "Request failed with status ${response.status.value}" })
+        }
     }
 }

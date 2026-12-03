@@ -14,6 +14,11 @@ class ReceiptHistoryVM(
     private val _uiState = MutableStateFlow<HistoryUiState>(HistoryUiState.Loading)
     val uiState = _uiState.asStateFlow()
 
+    private val _exportData = MutableStateFlow<ByteArray?>(null)
+    val exportData = _exportData.asStateFlow()
+
+    private val _exportError = MutableStateFlow<String?>(null)
+
     fun loadReceipts() {
         viewModelScope.launch {
             _uiState.value = HistoryUiState.Loading
@@ -21,6 +26,21 @@ class ReceiptHistoryVM(
                 .onSuccess { _uiState.value = HistoryUiState.Success(it) }
                 .onFailure { _uiState.value = HistoryUiState.Error(it.message ?: "Unknown error") }
         }
+    }
+
+    fun exportReceipts() {
+        viewModelScope.launch {
+            try {
+                val bytes = repository.exportReceipts()
+                _exportData.value = bytes
+            } catch (e: Exception) {
+                _exportError.value = e.message ?: "Export failed"
+            }
+        }
+    }
+
+    fun clearExport() {
+        _exportData.value = null
     }
 }
 

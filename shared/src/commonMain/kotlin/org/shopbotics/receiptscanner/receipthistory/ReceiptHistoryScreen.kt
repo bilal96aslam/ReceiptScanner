@@ -19,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.shopbotics.receiptscanner.model.ReceiptResponse
+import org.shopbotics.receiptscanner.rememberPlatformContext
+import org.shopbotics.receiptscanner.shareFile
 import receiptscanner.shared.generated.resources.Res
 import receiptscanner.shared.generated.resources.ic_arrow_back
 
@@ -38,8 +41,16 @@ fun ReceiptHistoryScreen(
     viewModel: ReceiptHistoryVM = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
+    val exportData by viewModel.exportData.collectAsState()
+    val context = rememberPlatformContext()
     LaunchedEffect(Unit) { viewModel.loadReceipts() }
+
+    LaunchedEffect(exportData) {
+        exportData?.let { bytes ->
+            shareFile(bytes, "receipts.csv", context)
+            viewModel.clearExport()
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
@@ -55,6 +66,12 @@ fun ReceiptHistoryScreen(
                 modifier = Modifier.clickable(onClick = onBack)
             )
             Text("Receipt history", style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.weight(1f))
+            if (uiState is HistoryUiState.Success && (uiState as HistoryUiState.Success).receipts.isNotEmpty()) {
+                Button(onClick = { viewModel.exportReceipts() }) {
+                    Text("Export CSV")
+                }
+            }
         }
 
         when (val state = uiState) {

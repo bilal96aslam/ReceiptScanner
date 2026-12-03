@@ -16,4 +16,8 @@ class ReceiptHistoryRepository(
             Result.failure(e)
         }
     }
+
+    suspend fun exportReceipts(): ByteArray {
+        return remoteDataSource.exportReceipts()
+    }
 }

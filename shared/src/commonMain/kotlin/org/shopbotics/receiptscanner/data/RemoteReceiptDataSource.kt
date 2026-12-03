@@ -27,4 +27,5 @@ interface RemoteReceiptDataSource {
     suspend fun login(email: String, password: String): AuthResponse
     suspend fun askAgent(question: String, history: List<HistoryMessage>): AgentResponse
     suspend fun getUsage(): UsageInfo
+    suspend fun exportReceipts(): ByteArray
 }
